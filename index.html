@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPresence | ناظر حضور هوشمند کلاس</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap');
+        
+        :root {
+            --primary: #2563eb;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+        }
+        
+        .section {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .status-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        .student-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .student-card.absent {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+        
+        .alert-flash {
+            animation: alertPulse 1.5s infinite;
+        }
+        
+        .nav-active {
+            background-color: #2563eb;
+            color: white;
+            border-radius: 9999px;
+        }
+        
+        .monitoring-active {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+        }
+        
+        .video-container {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+        
+        .presence-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .metric {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-x-3">
+                <div class="w-11 h-11 bg-blue-600 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-white text-2xl"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-2xl tracking-tight">EduPresence</span>
+                    <span class="text-blue-400 text-sm font-medium block -mt-1">ناظر هوشمند حضور</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-x-2 text-sm">
+                <div class="px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-2xl flex items-center gap-x-2">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-emerald-400 text-xs font-medium">متصل به سرور</span>
+                </div>
+                <div onclick="showLanding()" 
+                     class="cursor-pointer px-4 py-2 text-sm font-medium hover:bg-slate-800 rounded-2xl flex items-center gap-x-2 transition-colors">
+                    <i class="fa-solid fa-home"></i>
+                    <span>خانه</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- LANDING SECTION -->
+    <div id="landing-section" class="max-w-5xl mx-auto px-6 pt-16 pb-20">
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center gap-x-2 bg-slate-900 border border-slate-700 rounded-3xl px-5 py-2 mb-6">
+                <div class="flex -space-x-1">
+                    <div class="w-6 h-6 bg-blue-500 rounded-full ring-2 ring-slate-900"></div>
+                    <div class="w-6 h-6 bg-emerald-500 rounded-full ring-2 ring-slate-900"></div>
+                    <div class="w-6 h-6 bg-violet-500 rounded-full ring-2 ring-slate-900"></div>
+                </div>
+                <span class="text-xs font-semibold tracking-widest text-slate-400">PRIVACY FIRST • REAL-TIME</span>
+            </div>
+            
+            <h1 class="text-6xl font-bold tracking-tighter mb-4">
+                حضور دانش‌آموزان را<br>هوشمندانه مدیریت کنید
+            </h1>
+            <p class="text-xl text-slate-400 max-w-md mx-auto">
+                تشخیص حضور محلی در مرورگر دانش‌آموز • بدون ارسال تصویر به معلم • آلارم خودکار بعد از ۵ دقیقه غیبت
+            </p>
+        </div>
+
+        <!-- Features -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-7">
+                <div class="w-12 h-12 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center mb-5">
+                    <i class="fa-solid fa-video text-2xl"></i>
+                </div>
+                <h3 class="font-semibold text-lg mb-2">تشخیص حضور محلی</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">همه پردازش تشخیص چهره و حرکت فقط در مرورگر دانش‌آموز انجام می‌شود. هیچ ویدیویی به سرور یا معلم ارسال نمی‌شود.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-7">
+                <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center mb-5">
+                    <i class="fa-solid fa-bell text-2xl"></i>
+                </div>
+                <h3 class="font-semibold text-lg mb-2">آلارم هوشمند ۵ دقیقه‌ای</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">اگر دانش‌آموز بیش از ۵ دقیقه جلوی دوربین نباشد، معلم فوراً مطلع می‌شود. بدون نیاز به چک کردن مداوم.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-7">
+                <div class="w-12 h-12 bg-violet-500/10 text-violet-400 rounded-2xl flex items-center justify-center mb-5">
+                    <i class="fa-solid fa-user-shield text-2xl"></i>
+                </div>
+                <h3 class="font-semibold text-lg mb-2">حریم خصوصی کامل</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">معلم فقط وضعیت «حاضر» یا «غایب» را می‌بیند. هیچ تصویری از چهره یا محیط دانش‌آموز به اشتراک گذاشته نمی‌شود.</p>
+            </div>
+        </div>
+
+        <!-- Role Selection -->
+        <div class="max-w-md mx-auto">
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-2 shadow-2xl">
+                <div class="grid grid-cols-2 gap-2">
+                    <!-- Student Button -->
+                    <button onclick="showStudentPanel()"
+                            class="group flex flex-col items-center justify-center gap-y-3 bg-slate-800 hover:bg-blue-600 transition-all duration-300 rounded-2xl py-8 px-6 text-center">
+                        <div class="w-16 h-16 bg-blue-500/10 group-hover:bg-white/20 transition-colors rounded-2xl flex items-center justify-center">
+                            <i class="fa-solid fa-user-graduate text-blue-400 group-hover:text-white text-4xl transition-colors"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xl">دانش‌آموز</div>
+                            <div class="text-xs text-slate-400 group-hover:text-blue-100">دوربین را روشن کنید و شروع کنید</div>
+                        </div>
+                    </button>
+                    
+                    <!-- Teacher Button -->
+                    <button onclick="showTeacherPanel()"
+                            class="group flex flex-col items-center justify-center gap-y-3 bg-slate-800 hover:bg-emerald-600 transition-all duration-300 rounded-2xl py-8 px-6 text-center">
+                        <div class="w-16 h-16 bg-emerald-500/10 group-hover:bg-white/20 transition-colors rounded-2xl flex items-center justify-center">
+                            <i class="fa-solid fa-chalkboard-teacher text-emerald-400 group-hover:text-white text-4xl transition-colors"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xl">معلم / ناظر</div>
+                            <div class="text-xs text-slate-400 group-hover:text-emerald-100">داشبورد زنده حضور و آلارم‌ها</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            <p class="text-center text-xs text-slate-500 mt-4">برای تست کامل، دو تب مرورگر باز کنید (یکی دانش‌آموز، یکی معلم)</p>
+        </div>
+    </div>
+
+    <!-- STUDENT PANEL -->
+    <div id="student-panel" class="hidden max-w-4xl mx-auto px-6 pb-16">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="text-3xl font-bold tracking-tight">پنل دانش‌آموز</h2>
+                <p class="text-slate-400">حضور شما به صورت محلی بررسی می‌شود</p>
+            </div>
+            <button onclick="showLanding()" 
+                    class="px-5 py-2.5 text-sm font-medium flex items-center gap-x-2 bg-slate-800 hover:bg-slate-700 transition-colors rounded-2xl border border-slate-700">
+                <i class="fa-solid fa-arrow-right"></i>
+                <span>بازگشت</span>
+            </button>
+        </div>
+
+        <!-- Student Join Form -->
+        <div id="student-join-form" class="max-w-md mx-auto bg-slate-900 border border-slate-700 rounded-3xl p-8">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-user-graduate text-4xl text-blue-400"></i>
+                </div>
+                <h3 class="text-2xl font-semibold">ورود به جلسه</h3>
+                <p class="text-sm text-slate-400 mt-1">نام خود را وارد کنید و دوربین را فعال کنید</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">نام و نام خانوادگی</label>
+                    <input id="student-name" type="text" value="علی رضایی" 
+                           class="w-full bg-slate-800 border border-slate-600 focus:border-blue-500 transition-colors rounded-2xl px-5 py-3.5 text-lg outline-none">
+                </div>
+                
+                <button onclick="joinAsStudent()"
+                        class="w-full py-4 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 transition-all font-semibold rounded-2xl flex items-center justify-center gap-x-3 text-lg shadow-lg shadow-blue-600/30">
+                    <i class="fa-solid fa-video"></i>
+                    <span>اجازه دوربین و شروع نظارت</span>
+                </button>
+                
+                <p class="text-[10px] text-center text-slate-500">با کلیک روی دکمه بالا، مرورگر از شما اجازه دسترسی به دوربین می‌گیرد.</p>
+            </div>
+        </div>
+
+        <!-- Monitoring Dashboard (hidden until joined) -->
+        <div id="student-monitoring" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                
+                <!-- Video Feed -->
+                <div class="lg:col-span-3 bg-slate-900 border border-slate-700 rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-x-3">
+                            <div class="font-semibold">پیش‌نمایش دوربین شما</div>
+                            <div id="video-status" 
+                                 class="px-3 py-1 text-xs font-medium rounded-full bg-emerald-500/10 text-emerald-400 flex items-center gap-x-1.5">
+                                <i class="fa-solid fa-circle text-[8px]"></i>
+                                <span>فعال</span>
+                            </div>
+                        </div>
+                        <div onclick="stopStudentMonitoring()" 
+                             class="cursor-pointer text-xs px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-2xl flex items-center gap-x-2 transition-colors">
+                            <i class="fa-solid fa-stop"></i>
+                            <span class="font-medium">توقف نظارت</span>
+                        </div>
+                    </div>
+                    
+                    <div class="video-container bg-black aspect-video w-full rounded-2xl overflow-hidden relative">
+                        <video id="student-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                        
+                        <!-- Overlay info -->
+                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                            <div id="presence-indicator" 
+                                 class="px-4 py-1.5 bg-black/70 backdrop-blur-md rounded-2xl text-sm font-medium flex items-center gap-x-2">
+                                <i class="fa-solid fa-user-check text-emerald-400"></i>
+                                <span id="presence-text">حاضر</span>
+                            </div>
+                            
+                            <div id="absent-timer" class="hidden px-4 py-1.5 bg-red-500/90 text-white text-sm font-mono rounded-2xl">
+                                غیبت: <span id="absent-time">00:00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 text-xs text-slate-400 flex items-center gap-x-2">
+                        <i class="fa-solid fa-info-circle"></i>
+                        <span>تشخیص حضور فقط در مرورگر شما انجام می‌شود و به هیچ سروری ارسال نمی‌شود.</span>
+                    </div>
+                </div>
+                
+                <!-- Status Sidebar -->
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-700 rounded-3xl p-6 flex flex-col">
+                    <div class="mb-6">
+                        <div class="text-xs text-slate-400 mb-1">وضعیت فعلی شما</div>
+                        <div id="current-status-badge" 
+                             class="inline-flex items-center gap-x-2 px-5 py-2 bg-emerald-500/10 text-emerald-400 rounded-2xl text-lg font-semibold">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>حاضر در کلاس</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 space-y-6">
+                        <div>
+                            <div class="flex justify-between text-xs mb-2">
+                                <span class="text-slate-400">زمان نظارت</span>
+                                <span id="monitoring-time" class="font-mono text-emerald-400">00:00</span>
+                            </div>
+                            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="monitoring-progress" class="h-2 bg-emerald-400 w-0 transition-all"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-slate-800 rounded-2xl p-5 text-sm">
+                            <div class="font-medium mb-3 flex items-center gap-x-2">
+                                <i class="fa-solid fa-shield-halved text-blue-400"></i>
+                                <span>قوانین نظارت</span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-slate-400">
+                                <li class="flex gap-x-2"><span class="text-emerald-400">•</span> دوربین باید روشن بماند</li>
+                                <li class="flex gap-x-2"><span class="text-emerald-400">•</span> اگر بیش از ۵ دقیقه غایب باشید، معلم آلارم دریافت می‌کند</li>
+                                <li class="flex gap-x-2"><span class="text-emerald-400">•</span> تشخیص حرکت و رنگ پوست به صورت محلی انجام می‌شود</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-slate-700 text-[10px] text-center text-slate-500">
+                        نام شما: <span id="display-student-name" class="font-medium text-slate-300"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER PANEL -->
+    <div id="teacher-panel" class="hidden max-w-7xl mx-auto px-6 pb-16">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="text-3xl font-bold tracking-tight">داشبورد معلم</h2>
+                <p class="text-slate-400">وضعیت زنده دانش‌آموزان • آلارم‌های خودکار</p>
+            </div>
+            <div class="flex items-center gap-x-3">
+                <button onclick="refreshTeacherDashboard()" 
+                        class="px-5 py-2.5 flex items-center gap-x-2 text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl transition-colors">
+                    <i class="fa-solid fa-sync-alt"></i>
+                    <span>به‌روزرسانی</span>
+                </button>
+                <button onclick="showLanding()" 
+                        class="px-5 py-2.5 text-sm font-medium flex items-center gap-x-2 bg-slate-800 hover:bg-slate-700 transition-colors rounded-2xl border border-slate-700">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>بازگشت</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alert Banner -->
+        <div id="alert-banner" class="hidden mb-6 bg-red-500/10 border border-red-500/30 text-red-400 rounded-3xl px-6 py-4 flex items-center gap-x-4">
+            <div class="flex-shrink-0 w-10 h-10 bg-red-500/20 rounded-2xl flex items-center justify-center">
+                <i class="fa-solid fa-exclamation-triangle text-2xl"></i>
+            </div>
+            <div class="flex-1">
+                <div class="font-semibold">آلارم فعال!</div>
+                <div id="alert-message" class="text-sm">یک یا چند دانش‌آموز بیش از ۵ دقیقه غایب هستند.</div>
+            </div>
+            <button onclick="dismissAllAlerts()" 
+                    class="px-6 py-2 text-xs font-bold bg-red-500 hover:bg-red-600 transition-colors text-white rounded-2xl">تأیید همه</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                <div class="text-xs text-slate-400">دانش‌آموزان متصل</div>
+                <div id="stat-total" class="text-4xl font-bold mt-1">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                <div class="text-xs text-emerald-400">حاضر</div>
+                <div id="stat-present" class="text-4xl font-bold mt-1 text-emerald-400">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                <div class="text-xs text-red-400">غایب</div>
+                <div id="stat-absent" class="text-4xl font-bold mt-1 text-red-400">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                <div class="text-xs text-amber-400">آلارم فعال</div>
+                <div id="stat-alarmed" class="text-4xl font-bold mt-1 text-amber-400">0</div>
+            </div>
+        </div>
+
+        <!-- Students List -->
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between bg-slate-950">
+                <div class="font-semibold flex items-center gap-x-2">
+                    <i class="fa-solid fa-users"></i>
+                    <span>لیست دانش‌آموزان زنده</span>
+                </div>
+                <div class="text-xs px-3 py-1 bg-slate-800 rounded-xl text-slate-400">به‌روزرسانی خودکار</div>
+            </div>
+            
+            <div id="students-list" class="divide-y divide-slate-700 min-h-[280px]">
+                <!-- Populated by JS -->
+                <div class="px-6 py-12 text-center text-slate-400">
+                    <i class="fa-solid fa-user-slash text-3xl mb-3 opacity-40"></i>
+                    <p>هنوز هیچ دانش‌آموزی متصل نشده است.<br>از تب دیگر به عنوان دانش‌آموز وارد شوید.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-xs text-center text-slate-500">
+            <i class="fa-solid fa-info-circle mr-1"></i>
+            داده‌ها فقط از طریق WebSocket به‌روز می‌شوند. هیچ تصویری ذخیره یا ارسال نمی‌شود.
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
+        EduPresence • ساخته شده برای کلاس‌های هوشمند • حریم خصوصی اولویت اول است
+    </footer>
+
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    
+    <script>
+        // Tailwind script
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent', '#2563eb');
+        }
+        
+        let socket;
+        let currentRole = null;
+        let studentName = null;
+        let monitoringInterval = null;
+        let absentCheckInterval = null;
+        let monitoringStartTime = null;
+        let lastPresentTime = Date.now();
+        let lastFrameData = null;
+        let isMonitoring = false;
+        let alarmedForThisSession = false;
+        
+        const ABSENT_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes - change to 30000 for quick testing
+        
+        function connectSocket() {
+            if (socket) return;
+            
+            socket = io();
+            
+            socket.on('connect', () => {
+                console.log('%c[Socket] Connected to EduPresence server', 'color:#22c55e');
+            });
+            
+            socket.on('students-update', (students) => {
+                if (currentRole === 'teacher') {
+                    renderTeacherDashboard(students);
+                }
+            });
+            
+            socket.on('alarm-triggered', (data) => {
+                if (currentRole === 'teacher') {
+                    showAlarmNotification(data);
+                    // Play alert sound
+                    playAlertSound();
+                }
+            });
+            
+            socket.on('disconnect', () => {
+                console.log('%c[Socket] Disconnected', 'color:#ef4444');
+            });
+        }
+        
+        function playAlertSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                
+                gainNode.gain.value = 0.3;
+                
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1200;
+                
+                oscillator.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.start();
+                
+                setTimeout(() => {
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+                    setTimeout(() => oscillator.stop(), 1400);
+                }, 600);
+            } catch(e) {}
+        }
+        
+        function showAlarmNotification(data) {
+            const banner = document.getElementById('alert-banner');
+            const msg = document.getElementById('alert-message');
+            
+            msg.innerHTML = `<strong>${data.name}</strong> بیش از ۵ دقیقه غایب بوده است!`;
+            banner.classList.remove('hidden');
+            banner.classList.add('alert-flash');
+            
+            // Auto hide after 12 seconds if not dismissed
+            setTimeout(() => {
+                if (!banner.classList.contains('hidden')) {
+                    banner.classList.remove('alert-flash');
+                }
+            }, 12000);
+        }
+        
+        function dismissAllAlerts() {
+            const banner = document.getElementById('alert-banner');
+            banner.classList.add('hidden');
+            banner.classList.remove('alert-flash');
+            
+            // Tell server to acknowledge all alarmed students
+            if (socket && currentRole === 'teacher') {
+                // In real implementation would target specific students
+                console.log('Alerts acknowledged by teacher');
+            }
+        }
+        
+        function showLanding() {
+            document.getElementById('landing-section').classList.remove('hidden');
+            document.getElementById('student-panel').classList.add('hidden');
+            document.getElementById('teacher-panel').classList.add('hidden');
+            currentRole = null;
+            
+            // Stop any active monitoring
+            if (isMonitoring) stopStudentMonitoring();
+        }
+        
+        function showStudentPanel() {
+            document.getElementById('landing-section').classList.add('hidden');
+            document.getElementById('teacher-panel').classList.add('hidden');
+            document.getElementById('student-panel').classList.remove('hidden');
+            currentRole = 'student';
+            
+            // Reset join form
+            document.getElementById('student-join-form').classList.remove('hidden');
+            document.getElementById('student-monitoring').classList.add('hidden');
+        }
+        
+        function showTeacherPanel() {
+            document.getElementById('landing-section').classList.add('hidden');
+            document.getElementById('student-panel').classList.add('hidden');
+            document.getElementById('teacher-panel').classList.remove('hidden');
+            currentRole = 'teacher';
+            
+            connectSocket();
+            
+            // Request initial students list
+            setTimeout(() => {
+                if (socket) socket.emit('request-initial-data'); // server ignores but we can rely on updates
+            }, 300);
+            
+            // Show empty state initially
+            document.getElementById('students-list').innerHTML = `
+                <div class="px-6 py-12 text-center text-slate-400">
+                    <i class="fa-solid fa-user-slash text-3xl mb-3 opacity-40"></i>
+                    <p>در حال دریافت لیست دانش‌آموزان...</p>
+                </div>
+            `;
+        }
+        
+        function joinAsStudent() {
+            const nameInput = document.getElementById('student-name');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('لطفاً نام خود را وارد کنید');
+                return;
+            }
+            
+            studentName = name;
+            connectSocket();
+            
+            // Hide join form, show monitoring
+            document.getElementById('student-join-form').classList.add('hidden');
+            document.getElementById('student-monitoring').classList.remove('hidden');
+            
+            // Set display name
+            document.getElementById('display-student-name').textContent = studentName;
+            
+            // Start camera + monitoring
+            startStudentMonitoring();
+        }
+        
+        async function startStudentMonitoring() {
+            const video = document.getElementById('student-video');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: "user",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                video.srcObject = stream;
+                isMonitoring = true;
+                alarmedForThisSession = false;
+                lastPresentTime = Date.now();
+                lastFrameData = null;
+                monitoringStartTime = Date.now();
+                
+                // Join socket room / register
+                if (socket) {
+                    socket.emit('student-join', { name: studentName });
+                }
+                
+                // Update UI
+                document.getElementById('presence-text').innerHTML = 'حاضر';
+                document.getElementById('presence-indicator').className = 
+                    'px-4 py-1.5 bg-black/70 backdrop-blur-md rounded-2xl text-sm font-medium flex items-center gap-x-2 text-emerald-400';
+                
+                // Start periodic checks
+                startPresenceDetection(video);
+                startMonitoringTimer();
+                
+                // Initial status
+                updateLocalStatus('present', 0);
+                
+                // Send initial present status
+                if (socket) {
+                    socket.emit('status-update', { 
+                        name: studentName, 
+                        status: 'present', 
+                        absentDuration: 0 
+                    });
+                }
+                
+            } catch (err) {
+                console.error('Camera error:', err);
+                alert('دسترسی به دوربین ممکن نشد. لطفاً اجازه دهید یا از مرورگر دیگری استفاده کنید.\n\n' + err.message);
+                stopStudentMonitoring();
+            }
+        }
+        
+        function startPresenceDetection(video) {
+            // Clear previous interval
+            if (absentCheckInterval) clearInterval(absentCheckInterval);
+            
+            absentCheckInterval = setInterval(() => {
+                if (!isMonitoring || !video.srcObject) return;
+                
+                const isPresent = detectPresence(video);
+                
+                const now = Date.now();
+                const absentDuration = now - lastPresentTime;
+                
+                if (isPresent) {
+                    lastPresentTime = now;
+                    updateLocalStatus('present', 0);
+                    
+                    // Send update to server every ~8 seconds
+                    if (socket && Math.random() < 0.35) {
+                        socket.emit('status-update', { 
+                            name: studentName, 
+                            status: 'present', 
+                            absentDuration: 0 
+                        });
+                    }
+                    
+                    // Reset alarm flag if became present again
+                    if (alarmedForThisSession) {
+                        alarmedForThisSession = false;
+                    }
+                } else {
+                    // Not present right now
+                    updateLocalStatus('absent', absentDuration);
+                    
+                    // Check if crossed 5 minute threshold
+                    if (absentDuration >= ABSENT_THRESHOLD_MS && !alarmedForThisSession) {
+                        alarmedForThisSession = true;
+                        
+                        // Update UI dramatically
+                        document.getElementById('presence-text').innerHTML = 'غایب!';
+                        document.getElementById('presence-indicator').className = 
+                            'px-4 py-1.5 bg-red-500 text-white rounded-2xl text-sm font-medium flex items-center gap-x-2';
+                        
+                        // Send alarm to server
+                        if (socket) {
+                            socket.emit('trigger-alarm', { name: studentName });
+                            socket.emit('status-update', { 
+                                name: studentName, 
+                                status: 'absent', 
+                                absentDuration: absentDuration 
+                            });
+                        }
+                        
+                        // Local warning
+                        showLocalAbsentWarning(absentDuration);
+                    } else if (absentDuration > 30000) {
+                        // Show warning after 30 seconds
+                        if (socket) {
+                            socket.emit('status-update', { 
+                                name: studentName, 
+                                status: 'absent', 
+                                absentDuration: absentDuration 
+                            });
+                        }
+                    }
+                }
+            }, 2800); // Check ~every 3 seconds
+        }
+        
+        function detectPresence(video) {
+            if (!video || video.readyState < 2 || video.paused) {
+                return false;
+            }
+            
+            try {
+                const canvas = document.createElement('canvas');
+                const w = 120, h = 90;
+                canvas.width = w;
+                canvas.height = h;
+                
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(video, 0, 0, w, h);
+                
+                const imageData = ctx.getImageData(0, 0, w, h);
+                const data = imageData.data;
+                
+                let skinCount = 0;
+                let brightnessSum = 0;
+                let motion = 0;
+                const totalPixels = w * h;
+                
+                // Calculate brightness + skin
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    
+                    const brightness = (r + g + b) / 3;
+                    brightnessSum += brightness;
+                    
+                    // Improved skin tone detection (works across skin tones)
+                    if (r > 55 && g > 28 && b > 12 && 
+                        r > g && r > b && 
+                        (r - Math.min(g, b)) > 12 &&
+                        Math.abs(r - g) > 8) {
+                        skinCount++;
+                    }
+                }
+                
+                const avgBrightness = brightnessSum / totalPixels;
+                const skinRatio = skinCount / totalPixels;
+                
+                // Motion detection (compare with previous frame)
+                let hasMotion = false;
+                if (lastFrameData) {
+                    let diffSum = 0;
+                    for (let i = 0; i < data.length; i += 4) {
+                        const currLum = (data[i] + data[i+1] + data[i+2]) / 3;
+                        const prevLum = (lastFrameData[i] + lastFrameData[i+1] + lastFrameData[i+2]) / 3;
+                        diffSum += Math.abs(currLum - prevLum);
+                    }
+                    const avgDiff = diffSum / totalPixels;
+                    hasMotion = avgDiff > 4.5; // tuned threshold
+                }
+                
+                // Store current frame for next comparison
+                lastFrameData = new Uint8ClampedArray(data);
+                
+                // Decision logic:
+                // Present if: good brightness OR significant skin OR recent motion
+                const isBrightEnough = avgBrightness > 28;
+                const hasSkin = skinRatio > 0.018;
+                
+                return (isBrightEnough && (hasSkin || hasMotion)) || hasSkin;
+                
+            } catch (e) {
+                console.warn('Detection error (non-critical):', e);
+                // Fallback: assume present if video is playing
+                return true;
+            }
+        }
+        
+        function updateLocalStatus(status, absentDuration) {
+            const badge = document.getElementById('current-status-badge');
+            const presenceText = document.getElementById('presence-text');
+            const presenceIndicator = document.getElementById('presence-indicator');
+            const absentTimerEl = document.getElementById('absent-timer');
+            const absentTimeSpan = document.getElementById('absent-time');
+            
+            if (status === 'present') {
+                badge.innerHTML = `<i class="fa-solid fa-check-circle"></i> <span>حاضر در کلاس</span>`;
+                badge.className = `inline-flex items-center gap-x-2 px-5 py-2 bg-emerald-500/10 text-emerald-400 rounded-2xl text-lg font-semibold`;
+                
+                presenceText.innerHTML = 'حاضر';
+                presenceIndicator.className = `px-4 py-1.5 bg-black/70 backdrop-blur-md rounded-2xl text-sm font-medium flex items-center gap-x-2 text-emerald-400`;
+                
+                absentTimerEl.classList.add('hidden');
+            } else {
+                badge.innerHTML = `<i class="fa-solid fa-user-clock"></i> <span>غایب از دوربین</span>`;
+                badge.className = `inline-flex items-center gap-x-2 px-5 py-2 bg-red-500/10 text-red-400 rounded-2xl text-lg font-semibold`;
+                
+                presenceText.innerHTML = 'غایب';
+                presenceIndicator.className = `px-4 py-1.5 bg-red-500/90 text-white rounded-2xl text-sm font-medium flex items-center gap-x-2`;
+                
+                // Show timer
+                absentTimerEl.classList.remove('hidden');
+                const minutes = Math.floor(absentDuration / 60000);
+                const seconds = Math.floor((absentDuration % 60000) / 1000);
+                absentTimeSpan.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        function showLocalAbsentWarning(duration) {
+            const warningDiv = document.createElement('div');
+            warningDiv.className = `fixed bottom-6 right-6 bg-red-600 text-white px-6 py-4 rounded-2xl shadow-2xl max-w-xs z-[100]`;
+            warningDiv.innerHTML = `
+                <div class="flex gap-x-3">
+                    <i class="fa-solid fa-exclamation-triangle mt-0.5"></i>
+                    <div class="text-sm">
+                        <div class="font-bold">شما غایب هستید!</div>
+                        <div class="opacity-90">بیش از ${Math.floor(duration/60000)} دقیقه از دوربین دور بوده‌اید. لطفاً برگردید.</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(warningDiv);
+            
+            setTimeout(() => {
+                warningDiv.style.transition = 'all 0.4s ease';
+                warningDiv.style.opacity = '0';
+                setTimeout(() => warningDiv.remove(), 300);
+            }, 6500);
+        }
+        
+        function startMonitoringTimer() {
+            const timeEl = document.getElementById('monitoring-time');
+            const progressEl = document.getElementById('monitoring-progress');
+            
+            if (monitoringInterval) clearInterval(monitoringInterval);
+            
+            monitoringInterval = setInterval(() => {
+                if (!isMonitoring || !monitoringStartTime) return;
+                
+                const elapsed = Date.now() - monitoringStartTime;
+                const minutes = Math.floor(elapsed / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                timeEl.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+                
+                // Progress bar (fake 30 min cycle for visual)
+                const progress = Math.min((elapsed % 1800000) / 1800000 * 100, 100);
+                progressEl.style.width = `${progress}%`;
+            }, 1000);
+        }
+        
+        function stopStudentMonitoring() {
+            isMonitoring = false;
+            
+            const video = document.getElementById('student-video');
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            
+            if (absentCheckInterval) {
+                clearInterval(absentCheckInterval);
+                absentCheckInterval = null;
+            }
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+                monitoringInterval = null;
+            }
+            
+            // Notify server we stopped
+            if (socket && studentName) {
+                socket.emit('status-update', { 
+                    name: studentName, 
+                    status: 'present', 
+                    absentDuration: 0 
+                });
+            }
+            
+            // Reset UI
+            document.getElementById('student-monitoring').classList.add('hidden');
+            document.getElementById('student-join-form').classList.remove('hidden');
+            
+            // Reset variables
+            lastFrameData = null;
+            alarmedForThisSession = false;
+        }
+        
+        function updateMonitoringTime() {
+            // Handled in startMonitoringTimer
+        }
+        
+        // ========== TEACHER DASHBOARD ==========
+        function renderTeacherDashboard(students) {
+            const container = document.getElementById('students-list');
+            const totalEl = document.getElementById('stat-total');
+            const presentEl = document.getElementById('stat-present');
+            const absentEl = document.getElementById('stat-absent');
+            const alarmedEl = document.getElementById('stat-alarmed');
+            
+            if (!students || students.length === 0) {
+                container.innerHTML = `
+                    <div class="px-6 py-12 text-center text-slate-400">
+                        <i class="fa-solid fa-user-slash text-3xl mb-3 opacity-40"></i>
+                        <p>هنوز هیچ دانش‌آموزی متصل نشده است.<br>از تب دیگر به عنوان دانش‌آموز وارد شوید.</p>
+                    </div>
+                `;
+                totalEl.textContent = '0';
+                presentEl.textContent = '0';
+                absentEl.textContent = '0';
+                alarmedEl.textContent = '0';
+                document.getElementById('alert-banner').classList.add('hidden');
+                return;
+            }
+            
+            let html = '';
+            let presentCount = 0;
+            let absentCount = 0;
+            let alarmedCount = 0;
+            let hasActiveAlarm = false;
+            
+            students.forEach(student => {
+                const isAbsent = student.status === 'absent';
+                const isAlarmed = student.alarmed || (isAbsent && student.absentSince && (Date.now() - new Date(student.absentSince).getTime() > ABSENT_THRESHOLD_MS));
+                
+                if (!isAbsent) presentCount++;
+                else absentCount++;
+                if (isAlarmed) {
+                    alarmedCount++;
+                    hasActiveAlarm = true;
+                }
+                
+                const absentDuration = isAbsent && student.absentSince ? 
+                    Date.now() - new Date(student.absentSince).getTime() : 0;
+                
+                const minutesAbsent = Math.floor(absentDuration / 60000);
+                const secondsAbsent = Math.floor((absentDuration % 60000) / 1000);
+                
+                const timeAgo = student.lastUpdate ? 
+                    new Date(student.lastUpdate).toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'}) : '--:--';
+                
+                html += `
+                    <div class="student-card px-6 py-5 flex items-center justify-between gap-x-4 ${isAlarmed ? 'absent bg-red-950/30' : ''}">
+                        <div class="flex items-center gap-x-4 flex-1 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl flex-shrink-0 ${isAbsent ? 'bg-red-500/10' : 'bg-emerald-500/10'} flex items-center justify-center">
+                                <i class="fa-solid ${isAbsent ? 'fa-user-slash text-red-400' : 'fa-user-check text-emerald-400'} text-xl"></i>
+                            </div>
+                            
+                            <div class="min-w-0 flex-1">
+                                <div class="font-semibold text-lg truncate">${student.name}</div>
+                                <div class="text-xs text-slate-400">آخرین به‌روزرسانی: ${timeAgo}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-4">
+                            ${isAbsent ? `
+                                <div class="text-right">
+                                    <div class="text-xs text-red-400">مدت غیبت</div>
+                                    <div class="font-mono text-xl font-semibold text-red-400">${minutesAbsent}:${secondsAbsent.toString().padStart(2,'0')}</div>
+                                </div>
+                            ` : `
+                                <div class="px-4 py-1.5 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-2xl flex items-center gap-x-1.5">
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>حاضر</span>
+                                </div>
+                            `}
+                            
+                            ${isAlarmed ? `
+                                <div class="flex items-center gap-x-2">
+                                    <div class="px-4 py-1 bg-red-500 text-white text-xs font-extrabold rounded-2xl flex items-center gap-x-1.5 shadow-inner">
+                                        <i class="fa-solid fa-bell"></i>
+                                        <span>آلارم</span>
+                                    </div>
+                                    <button onclick="acknowledgeStudentAlert('${student.name}')" 
+                                            class="text-xs px-3 py-1.5 hover:bg-slate-700 transition-colors border border-slate-600 rounded-xl">
+                                        تأیید
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Update stats
+            totalEl.textContent = students.length;
+            presentEl.textContent = presentCount;
+            absentEl.textContent = absentCount;
+            alarmedEl.textContent = alarmedCount;
+            
+            // Show/hide global alert banner
+            const banner = document.getElementById('alert-banner');
+            if (hasActiveAlarm) {
+                banner.classList.remove('hidden');
+                banner.classList.add('alert-flash');
+            } else {
+                banner.classList.add('hidden');
+                banner.classList.remove('alert-flash');
+            }
+        }
+        
+        function acknowledgeStudentAlert(name) {
+            if (!socket) return;
+            socket.emit('acknowledge-alert', { name });
+            
+            // Optimistic UI update
+            setTimeout(() => {
+                if (currentRole === 'teacher') {
+                    // Re-render will happen from server update
+                }
+            }, 200);
+        }
+        
+        function refreshTeacherDashboard() {
+            if (socket) {
+                // Force re-render by asking for update (server always broadcasts on events)
+                socket.emit('student-join', { name: '__refresh__' }); // harmless
+            }
+        }
+        
+        function updateTeacherStats() {
+            // Handled inside renderTeacherDashboard
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                e.preventDefault();
+                const landing = document.getElementById('landing-section');
+                if (!landing.classList.contains('hidden')) {
+                    showStudentPanel();
+                }
+            }
+        });
+        
+        // Initialize everything
+        function initializeApp() {
+            initTailwind();
+            connectSocket();
+            
+            // Demo tip in console
+            console.log('%c[EduPresence] App initialized. Open two browser tabs to test student + teacher flow.', 'color:#64748b');
+            
+            // Optional: Auto focus name input when student panel shown (but since onclick, handled manually)
+            
+            // Easter egg: Press "T" on landing to go to teacher
+            document.addEventListener('keypress', function(e) {
+                if (e.key.toLowerCase() === 't' && !document.getElementById('landing-section').classList.contains('hidden')) {
+                    showTeacherPanel();
+                }
+            });
+            
+            // Show welcome toast once
+            setTimeout(() => {
+                if (!document.getElementById('landing-section').classList.contains('hidden')) {
+                    // Could show a subtle tip but keeping clean
+                }
+            }, 4500);
+            
+            // Make sure health endpoint works (for Render)
+            console.log('%c[EduPresence] Ready for deployment on Render.com', 'color:#22c55e');
+        }
+        
+        // Boot app
+        window.onload = initializeApp;
+        
+        // Expose some functions for debugging if needed
+        window.EduPresence = { showStudentPanel, showTeacherPanel, showLanding };
+    </script>
+</body>
+</html>

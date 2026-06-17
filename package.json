@@ -1,0 +1,20 @@
+{
+  "name": "class-presence-ai",
+  "version": "1.0.0",
+  "description": "EduPresence - Real-time classroom presence monitoring with privacy-first design. Students use local camera detection. Teacher gets alerts without seeing any video.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["classroom", "presence", "monitoring", "education", "privacy", "webcam", "socket.io"],
+  "author": "EduPresence",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
